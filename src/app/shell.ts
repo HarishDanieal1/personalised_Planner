@@ -24,19 +24,20 @@ import type { Board, Day, Month, Week } from '../lib/types';
 export interface Route { page: string; param: string | null }
 type Renderer = (param: string | null) => Node[];
 
-interface PageDef { id: string; label: string; icon: string; render: Renderer }
+interface PageDef { id: string; label: string; icon: string; render: Renderer; shown: boolean }
 interface NavGroup { group: string; label: string; icon: string; items: (PageDef | { section: string })[] }
 type NavEntry = PageDef | NavGroup;
 
-const page = (id: string, label: string, ic: string, render: Renderer): PageDef => ({ id, label, icon: ic, render });
+/** `shown: false` keeps a page out of the menu; it still opens by address. */
+const page = (id: string, label: string, ic: string, render: Renderer, shown = true): PageDef => ({ id, label, icon: ic, render, shown });
 const NAV: NavEntry[] = [
   page('dashboard', 'Dashboard', 'dashboard', () => renderDashboard()),
   { group: 'planner', label: 'Planner', icon: 'event_note', items: [
-    page('progress', 'Progress', 'trending_up', () => renderProgress()),
+    page('progress', 'Progress', 'trending_up', () => renderProgress(), FEATURES.progress),
     page('day', 'Day', 'today', (p) => renderDay(p)),
     page('week', 'Week', 'date_range', (p) => renderWeek(p)),
-    page('month', 'Month', 'calendar_month', (p) => renderMonth(p)),
-    page('year', 'Year', 'grid_view', (p) => renderYear(p)),
+    page('month', 'Month', 'calendar_month', (p) => renderMonth(p), FEATURES.month),
+    page('year', 'Year', 'grid_view', (p) => renderYear(p), FEATURES.year),
     page('reset', 'Reset', 'self_improvement', () => renderReset())
   ] },
   page('board', 'Board', 'view_kanban', (p) => renderBoard(p)),
@@ -103,10 +104,10 @@ export function startApp(root: HTMLElement): void {
         onclick: (e: MouseEvent) => setGroupOpen(g.group, (e.currentTarget as HTMLElement).getAttribute('aria-expanded') !== 'true') },
         icon(g.icon), h('span', null, g.label), h('wa-icon', { name: 'chevron_right', class: 'chev', 'aria-hidden': 'true' })),
       h('div', { class: 'nav-group-items', id: listId, hidden: !open.has(g.group) },
-        g.items.map((x) => 'id' in x ? navLink(x) : h('div', { class: 'nav-sub', 'aria-hidden': 'true' }, x.section))));
+        g.items.filter((x) => !('id' in x) || x.shown).map((x) => 'id' in x ? navLink(x) : h('div', { class: 'nav-sub', 'aria-hidden': 'true' }, x.section))));
   };
   nav = h('nav', { slot: 'navigation', class: 'sidenav', 'aria-label': 'Main' },
-    NAV.map((e) => isGroup(e) ? navGroup(e) : navLink(e)),
+    NAV.filter((e) => isGroup(e) || e.shown).map((e) => isGroup(e) ? navGroup(e) : navLink(e)),
     h('div', { class: 'nav-spacer' }),
     h('hr'),
     navLink(SETTINGS));

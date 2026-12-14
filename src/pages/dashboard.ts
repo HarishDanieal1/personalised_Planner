@@ -21,8 +21,8 @@ export function renderDashboard(): Node[] {
     pageHead('Dashboard', { sub: longDate(t) }),
     h('h2', { class: 'dash-section' }, 'Today'),
     h('div', { class: 'dash-grid' }, scoreCard(t), nextCard(t), prioritiesCard(t), habitsCard(t)),
-    h('h2', { class: 'dash-section' }, 'This week and year'),
-    h('div', { class: 'dash-grid' }, weekCard(t), yearCard(t)),
+    h('h2', { class: 'dash-section' }, FEATURES.year ? 'This week and year' : 'This week'),
+    h('div', { class: 'dash-grid' }, weekCard(t), FEATURES.year ? yearCard(t) : null),
     h('h2', { class: 'dash-section' }, 'Board'),
     h('div', { class: 'dash-grid' }, sprintCard(bd), doingCard(bd), aiCard(bd)),
     ...(FEATURES.financial ? [h('h2', { class: 'dash-section' }, 'Money'), h('div', { class: 'dash-grid' }, netWorthCard(), budgetCard())] : []),
@@ -36,7 +36,7 @@ function scoreCard(t: string): HTMLElement {
   return card('Productivity today', [
     h('div', { class: 'metric' }, sc.score === null ? '–' : String(sc.score), h('small', null, 'out of 100')),
     h('p', { class: 'metric-note' }, sc.score === null ? 'Set priorities or block time to start a score.' : `${sc.prDone} of ${sc.pr} priorities, ${sc.blDone} of ${sc.bl} blocks, ${sc.hbDone} of ${sc.hb} habits`)
-  ], { actions: [link('#progress', 'Open progress')] });
+  ], { actions: [link('#day', 'Open day')] });
 }
 
 function nextCard(t: string): HTMLElement {
@@ -62,7 +62,7 @@ function habitsCard(t: string): HTMLElement {
   const done = s.habits.filter((x) => d.habits[x.id]).length;
   return card('Habits', [
     s.habits.length ? h('div', { class: 'metric' }, String(done), h('small', null, `of ${s.habits.length} today`)) : h('p', { class: 'empty-note' }, 'No habits yet.')
-  ], { actions: [link('#progress', 'Open progress')] });
+  ], { actions: [link('#day', 'Open day')] });
 }
 
 function weekCard(t: string): HTMLElement {

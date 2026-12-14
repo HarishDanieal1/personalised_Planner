@@ -6,7 +6,7 @@ It runs in the browser and installs as an app on Windows, macOS, Linux, Android 
 
 ## Pages
 
-Day, Week, Month, Year and Reset sit in the **Planner** group of the left navigation; Groups collapse and expand. The Financial pages are built but hidden for now (switch in `src/lib/features.ts`).
+Day, Week and Reset sit in the **Planner** group of the left navigation; Groups collapse and expand. For now the menu is Dashboard, Day, Week, Board and Reset. Progress, Month, Year and Financial are built but kept out of the menu; Progress, Month and Year still open by address (for example `#year`), and each comes back with one switch in `src/lib/features.ts`.
 
 | Page | What it's for |
 | --- | --- |
