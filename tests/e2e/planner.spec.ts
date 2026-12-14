@@ -11,14 +11,14 @@ test.beforeEach(async ({ page }) => {
 test('opens on the dashboard with every area in its own card', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
-  for (const section of ['Today', 'This week and year', 'Board', 'Reset']) {
+  for (const section of ['Today', 'This week', 'Board', 'Reset']) {
     await expect(page.locator('h2.dash-section', { hasText: new RegExp(`^${section}$`) })).toHaveCount(1);
   }
   for (const title of ['Productivity today', 'Time blocks', 'Top priorities', 'Habits', 'This week', 'Active sprint', 'In progress', 'Assigned to the AI', 'Days steady']) {
     await expect(page.locator('.card-head h2', { hasText: new RegExp(`^${title}$`) })).toHaveCount(1);
   }
-  await expect(page.locator('.card-head h2', { hasText: /^Year \d{4}$/ })).toHaveCount(1);
-  await expect(page.getByText('No goals set yet')).toBeVisible();
+  // The Year card follows the Year menu switch (src/lib/features.ts), which is off for now.
+  await expect(page.locator('.card-head h2', { hasText: /^Year \d{4}$/ })).toHaveCount(0);
   // Financial is switched off for now (src/lib/features.ts): no money cards.
   await expect(page.locator('h2.dash-section', { hasText: 'Money' })).toHaveCount(0);
   await shot(page, 'dashboard-empty');
@@ -36,9 +36,15 @@ test('progress keeps the day-to-day metrics, one card each', async ({ page }) =>
 test('navigation reaches every page, with collapsible groups', async ({ page, isMobile }) => {
   await page.goto('/');
   const open = async () => { if (isMobile) await page.locator('[data-toggle-nav]').click(); };
-  for (const [id, heading] of [['day', /day,/i], ['week', /Week of/], ['month', /\d{4}$/], ['year', /^\d{4}$/], ['board', 'Board'], ['reset', 'Reset'], ['settings', 'Settings'], ['progress', 'Progress'], ['dashboard', 'Dashboard']] as const) {
+  for (const [id, heading] of [['day', /day,/i], ['week', /Week of/], ['board', 'Board'], ['reset', 'Reset'], ['settings', 'Settings'], ['dashboard', 'Dashboard']] as const) {
     await open();
     await page.locator(`.sidenav a[data-page="${id}"]`).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+  }
+  // Progress, Month and Year are kept out of the menu for now (src/lib/features.ts) but still open by address.
+  for (const [id, heading] of [['progress', 'Progress'], ['month', /\d{4}$/], ['year', /^\d{4}$/]] as const) {
+    await expect(page.locator(`.sidenav a[data-page="${id}"]`)).toHaveCount(0);
+    await page.goto(`/#${id}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
   }
   // Financial is switched off for now (src/lib/features.ts): no group, and its routes fall back to the dashboard.
