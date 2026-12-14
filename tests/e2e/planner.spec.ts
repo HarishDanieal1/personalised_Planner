@@ -43,7 +43,6 @@ test('navigation reaches every page, with collapsible groups', async ({ page, is
   }
   // Progress, Month and Year are kept out of the menu for now (src/lib/features.ts) but still open by address.
   for (const [id, heading] of [['progress', 'Progress'], ['month', /\d{4}$/], ['year', /^\d{4}$/]] as const) {
-    await open();
     await expect(page.locator(`.sidenav a[data-page="${id}"]`)).toHaveCount(0);
     await page.goto(`/#${id}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
